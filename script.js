@@ -11,7 +11,21 @@ function closeMobileMenu() {
   }
 }
 
-navigationLinks.forEach((link) => link.addEventListener("click", closeMobileMenu));
+navigationLinks.forEach((link) => link.addEventListener("click", (event) => {
+  if (!navigation.classList.contains("show") || !window.matchMedia("(max-width: 991.98px)").matches) return;
+  const target = document.getElementById(link.hash.slice(1));
+  if (!target) return;
+
+  // Aguarda o menu fechar para calcular a posição correta da seção.
+  event.preventDefault();
+  navigation.addEventListener("hidden.bs.collapse", () => {
+    if (window.location.hash !== link.hash) window.history.pushState(null, "", link.hash);
+    target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  }, { once: true });
+  closeMobileMenu();
+}));
 navigation.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && navigation.classList.contains("show")) {
     closeMobileMenu();
