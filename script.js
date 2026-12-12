@@ -6,13 +6,17 @@ const menuButton = document.querySelector(".navbar-toggler");
 const navigationLinks = navigation.querySelectorAll(".nav-link");
 
 function closeMobileMenu() {
-  if (navigation.classList.contains("show") && window.matchMedia("(max-width: 991.98px)").matches) {
-    bootstrap.Collapse.getOrCreateInstance(navigation, { toggle: false }).hide();
+  if (menuButton.getAttribute("aria-expanded") !== "true" || !window.matchMedia("(max-width: 991.98px)").matches) return;
+  const menu = bootstrap.Collapse.getOrCreateInstance(navigation, { toggle: false });
+  if (navigation.classList.contains("collapsing")) {
+    navigation.addEventListener("shown.bs.collapse", () => menu.hide(), { once: true });
+  } else {
+    menu.hide();
   }
 }
 
 navigationLinks.forEach((link) => link.addEventListener("click", (event) => {
-  if (!navigation.classList.contains("show") || !window.matchMedia("(max-width: 991.98px)").matches) return;
+  if (menuButton.getAttribute("aria-expanded") !== "true" || !window.matchMedia("(max-width: 991.98px)").matches) return;
   const target = document.getElementById(link.hash.slice(1));
   if (!target) return;
 
@@ -27,7 +31,7 @@ navigationLinks.forEach((link) => link.addEventListener("click", (event) => {
   closeMobileMenu();
 }));
 navigation.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && navigation.classList.contains("show")) {
+  if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
     closeMobileMenu();
     menuButton.focus();
   }
